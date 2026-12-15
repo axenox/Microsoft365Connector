@@ -12,5 +12,7 @@ This app provides tools to connect to Microsoft Azure.
 - [Remote control user roles via Azure AD groups](Synchronizing_roles_with_Azure_groups.md)
 	- [User role sync via OAuth token claims](Synchronizing_roles_via_OAuth2_token.md)
 	- [User role sync via Microsoft Graph API](Synchronizing_roles_via_Graph_API.md)
+- [Role sync cases and conflicts](Role_sync_cases_and_conflicts.md) - how Azure accounts are linked with users, what happens in normal and edge cases when syncing roles, and how to resolve conflicts
+	- Login cases for all authenticators: [Login cases and conflicts](https://github.com/ExFace/Core/blob/1.x-dev/Docs/Security/Authentication/Login_cases_and_conflicts.md)
 - [Troubleshooting](Troubleshooting.md)
 - [Developer documentation](developer_docs/index.md)

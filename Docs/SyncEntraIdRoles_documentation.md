@@ -22,17 +22,20 @@ and will use the authenticator sync logic with this data.
 ### Keeping the Authenticator data up to date
 
 If the authenticator has a fixed tenant, the action also updates the user's authenticator entry (`exface.Core.USER_AUTHENTICATOR`) 
-the same way a login would do it. Only the most recently used entry of the user for this authenticator is used:
+the same way a login would do it. Only one entry of the user for this authenticator is used: enabled entries are preferred,
+among them the most recently used one wins. Users with disabled entries only are skipped.
 
 - If the entry has an Azure user id, the user is searched by this id only. If found, the Authenticator username is replaced
 by the current `userPrincipalName` if it changed. This is skipped for guest users (UPN contains `#EXT#`) and if the 
 authenticator uses a custom `username_resource_owner_field`.
 - If the entry has no Azure user id and the user is found by the Authenticator username (`userPrincipalName`), the Azure user id
-is saved. This is skipped if another entry of this authenticator (of any user) already has this id, because the id must be
-unique per authenticator. Other entries of the same user with a different id do not matter. The roles are still synced in this case.
+is saved. If another entry of this authenticator (of any user) already has this id, the id is not saved, because it must be
+unique per authenticator. The entry of the current user is disabled instead and its roles are not synced - the logbook shows
+the other user. Other entries of the same user with a different id do not matter.
 - Users found by their email address only never get an Azure user id.
 
-Each of these cases is shown in the action column of the logbook.
+Each of these cases is shown in the action column of the logbook. See [Role sync cases and conflicts](Role_sync_cases_and_conflicts.md)
+for all cases and how to resolve conflicts.
 
 ## Requirements
 
