@@ -10,7 +10,30 @@ The sign-in example uses the bundled test identity **Max Mustermann** and an exi
 
 Start WAMP and open your local PowerUI test installation. Sign in with your usual local admin account and keep that browser window open. Use a separate test installation and test database, not a shared or production environment.
 
-From the PowerUI installation root, run `.\vendor\bin\action.bat axenox.PackageManager:InstallApp axenox.Microsoft365Connector`. This registers `api/azuregraphmock` and installs a PowerUI policy that permits anonymous requests to this facade only. No separate PHP server or launcher is needed. The mock remains disabled until explicitly enabled.
+From the PowerUI installation root, run `.\vendor\bin\action.bat axenox.PackageManager:InstallApp axenox.Microsoft365Connector`. This registers `api/azuregraphmock`. No separate PHP server or launcher is needed. The mock remains disabled until explicitly enabled.
+
+#### Allow anonymous requests to the facade
+
+The browser and the OAuth client call the mock without a PowerUI session. PowerUI therefore needs a policy that permits anonymous requests to this facade. The app does **not** ship this policy, so it is never installed on other environments by accident. Create it manually in each local test installation:
+
+1. Open **Administration > User & Security > Permissions > Policies** and add a new policy.
+2. Fill in these fields and leave all others empty:
+
+   | Field | Value |
+   |---|---|
+   | Policy name | `Azure Graph mock facade for local requests` |
+   | Description | `Allows browser and OAuth client requests without a PowerUI session. The facade enforces its local-only installation and request checks.` |
+   | Effect | Permit |
+   | Authorization point | Access via HTTP request |
+   | Facade | `AzureGraphMockFacade.php` |
+   | User role | *empty* - the policy must also apply to anonymous requests |
+   | Is part of app | ***empty*** |
+
+3. Save the policy.
+
+**Leave _Is part of app_ empty.** If the policy belongs to an app, the next model export writes it into that app's `Model` folder. It would then be committed and installed on every environment, including production. Keeping it unassigned keeps the policy local to your test installation. It is an additional safeguard on top of `AZURE_GRAPH_MOCK.ENABLED` and the local-only checks of the facade.
+
+Without this policy, requests to `api/azuregraphmock` are denied and the Microsoft sign-in fails.
 
 Bind the local development site to loopback and access it directly, not through a reverse proxy or tunnel. Set the first `SERVER.BASE_URLS` entry in the installation's `config\System.config.json` to the exact local PowerUI base URL, including its port and install path. Set `DEBUG.SHOW_REQUEST_DUMP` to `false` there to keep OAuth request details out of Workbench request dumps. Do not enable tracing or configure Apache to log query strings for the mock or OAuth callback.
 
