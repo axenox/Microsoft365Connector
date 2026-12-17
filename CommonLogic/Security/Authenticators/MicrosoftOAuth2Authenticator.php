@@ -136,6 +136,84 @@ class MicrosoftOAuth2Authenticator extends OAuth2Authenticator
     private $syncRolesWithTokenClaims = false;
     
     /**
+     * Returns TRUE if this authenticator is bound to one specific Entra tenant.
+     * 
+     * Only then the saved user id (`oid` claim) is the object id of the user in that tenant and
+     * can be used to find the user in Microsoft Graph (`users.id`). Without a fixed tenant (e.g.
+     * `common` or `organizations`), a guest user may get the id of his home tenant instead.
+     * 
+     * `common`, `organizations` and `consumers` are the multi-tenant placeholders defined by
+     * Microsoft. Any other value binds the login to one tenant. An empty value falls back to `common`.
+     * 
+     * Example with `tenant: common` and a Graph connection to tenant A: Bob from tenant B is a guest
+     * in tenant A. Microsoft signs him in at his home tenant B, so the token contains `oid = 111`.
+     * The Graph of tenant A knows his guest object with `id = 222`. Login and `SyncEntraIdRoles`
+     * would overwrite each other's id. With a fixed tenant A, Bob is signed in at tenant A and both
+     * sides use `222`. This is why `SyncEntraIdRoles` uses and writes the id only if this method
+     * returns TRUE.
+     * 
+     * @see \axenox\Microsoft365Connector\Actions\SyncEntraIdRoles
+     * 
+     * @return bool
+     */
+    public function hasFixedTenant() : bool
+    {
+        $tenant = $this->getTenant();
+        if ($tenant === null || $tenant === '') {
+            return false;
+        }
+        return ! in_array(strtolower($tenant), ['common', 'organizations', 'consumers'], true);
+    }
+    
+    /**
+     * Returns TRUE if the username is taken from a custom field of the resource owner (`username_resource_owner_field`).
+     * 
+     * In this case the login does not use the `userPrincipalName`. Background processes like the
+     * `SyncEntraIdRoles` action must not replace the Authenticator username with the UPN then.
+     * 
+     * @return bool
+     */
+    public function hasUsernameResourceOwnerField() : bool
+    {
+        $field = $this->getUsernameResourceOwnerField();
+        return $field !== null && $field !== '';
+    }
+    
+    /**
+     * Returns the `oid` of the user in lower case.
+     * 
+     * See `normalizeEntraIdUserId()` for the reason.
+     * 
+     * {@inheritdoc}
+     * @see OAuth2Authenticator::getAuthenticatorUserId()
+     */
+    protected function getAuthenticatorUserId(AccessTokenInterface $oauthToken) : ?string
+    {
+        return static::normalizeEntraIdUserId(parent::getAuthenticatorUserId($oauthToken));
+    }
+    
+    /**
+     * Returns the id of a Microsoft Entra ID user (`oid` claim or Graph `users.id`) trimmed and in lower case.
+     * 
+     * These ids are GUIDs, so their case does not matter: `A3F…` and `a3f…` are the same user. But
+     * database filters and unique keys might be case-sensitive, so the login and background processes
+     * like `SyncEntraIdRoles` must save and search the id in the same case. Empty values become NULL.
+     * 
+     * @see \axenox\Microsoft365Connector\Actions\SyncEntraIdRoles
+     * 
+     * @param string|null $entraIdUserId
+     * @return string|NULL
+     */
+    public static function normalizeEntraIdUserId(?string $entraIdUserId) : ?string
+    {
+        if ($entraIdUserId === null) {
+            return null;
+        }
+        $entraIdUserId = mb_strtolower(trim($entraIdUserId));
+        return $entraIdUserId === '' ? null : $entraIdUserId;
+    }
+    
+    /**
      *
      * {@inheritdoc}
      * @see OAuth2Authenticator::getNameDefault()

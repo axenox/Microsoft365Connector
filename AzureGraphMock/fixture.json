@@ -1,0 +1,111 @@
+{
+    "profile": "old",
+    "accountEnabled": true,
+    "graphUnavailable": false,
+    "localUsername": "max.mustermann",
+    "identity": {
+        "id": "35070000-0000-4000-8000-000000000001",
+        "mail": "max.mustermann@example.com",
+        "displayName": "Max Mustermann",
+        "givenName": "Max",
+        "surname": "Mustermann"
+    },
+    "profiles": {
+        "old": {
+            "userPrincipalName": "max.mustermann@example.com",
+            "groups": [
+                {
+                    "id": "35070000-0000-4000-8000-000000000101",
+                    "displayName": "Mock Alt"
+                }
+            ]
+        },
+        "new": {
+            "userPrincipalName": "max.mustermann-renamed@example.com",
+            "groups": [
+                {
+                    "id": "35070000-0000-4000-8000-000000000102",
+                    "displayName": "Mock Neu"
+                }
+            ]
+        },
+        "fallback": {
+            "userPrincipalName": "max.fallback@example.com",
+            "identity": {
+                "id": "35070000-0000-4000-8000-000000000011",
+                "mail": "max.fallback@example.com"
+            },
+            "groups": [
+                {
+                    "id": "35070000-0000-4000-8000-000000000101",
+                    "displayName": "Mock Alt"
+                }
+            ]
+        },
+        "renamed": {
+            "userPrincipalName": "max.after-rename@example.com",
+            "identity": {
+                "id": "35070000-0000-4000-8000-000000000012",
+                "mail": "max.after-rename@example.com"
+            },
+            "groups": [
+                {
+                    "id": "35070000-0000-4000-8000-000000000102",
+                    "displayName": "Mock Neu"
+                }
+            ]
+        },
+        "reused": {
+            "userPrincipalName": "max.reused@example.com",
+            "identity": {
+                "id": "35070000-0000-4000-8000-000000000014",
+                "mail": "max.reused@example.com"
+            },
+            "groups": []
+        },
+        "disabledMapping": {
+            "userPrincipalName": "max.disabled@example.com",
+            "identity": {
+                "id": "35070000-0000-4000-8000-000000000015",
+                "mail": "max.disabled@example.com"
+            },
+            "groups": [
+                {
+                    "id": "35070000-0000-4000-8000-000000000101",
+                    "displayName": "Mock Alt"
+                }
+            ]
+        },
+        "firstLogin": {
+            "userPrincipalName": "mocktest.first@example.com",
+            "identity": {
+                "id": "35070000-0000-4000-8000-000000000031",
+                "mail": "mocktest.first@example.com"
+            },
+            "groups": []
+        },
+        "disabledUser": {
+            "userPrincipalName": "mocktest.disabled@example.com",
+            "identity": {
+                "id": "35070000-0000-4000-8000-000000000032",
+                "mail": "mocktest.disabled@example.com"
+            },
+            "groups": []
+        },
+        "leaverSuccessor": {
+            "userPrincipalName": "mocktest.leaver@example.com",
+            "identity": {
+                "id": "35070000-0000-4000-8000-000000000022",
+                "mail": "mocktest.leaver@example.com"
+            },
+            "groups": []
+        }
+    },
+    "otherUser": {
+        "id": "35070000-0000-4000-8000-000000000099",
+        "userPrincipalName": "other.user@example.test",
+        "mail": "other.user@example.test",
+        "displayName": "Anderes Testkonto",
+        "accountEnabled": true
+    }
+}
